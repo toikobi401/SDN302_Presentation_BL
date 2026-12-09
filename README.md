@@ -1,0 +1,107 @@
+# SDN302: Gọi API từ React tới Express + MongoDB
+
+Source code demo cho bài thuyết trình SDN302: *"Trình bày cách call API từ React có xử lý database Mongo (bao gồm cả format dữ liệu)"*.
+
+Chủ đề dữ liệu: **Classes** và **Students** (mỗi sinh viên thuộc một lớp), CRUD đầy đủ.
+
+```
+React (Vite, :5173)  ──HTTP/JSON──▶  Express (:5000)  ──Mongoose──▶  MongoDB (:27017)
+  classApi.js  → fetch                routes → controllers → models    db: sdn302_demo
+  studentApi.js → axios
+```
+
+## Yêu cầu
+
+- Node.js 18 trở lên
+- MongoDB chạy local ở `mongodb://127.0.0.1:27017` (có thể đổi qua biến môi trường `MONGO_URI`)
+
+## Chạy demo
+
+```bash
+# Terminal 1: server
+cd server
+npm install
+npm run seed      # tạo 3 lớp + 7 sinh viên mẫu (xoá dữ liệu cũ trong db sdn302_demo)
+npm run dev       # http://localhost:5000
+
+# Terminal 2: client
+cd client
+npm install
+npm run dev       # http://localhost:5173
+```
+
+Kiểm tra nhanh API trước khi thuyết trình (server đang chạy): `cd server && npm run smoke`.
+
+## Cấu trúc
+
+```
+server/
+  app.js                    cors(), express.json(), mount routes, 404 JSON
+  config/db.js              kết nối MongoDB
+  models/Class.js           code, name, room, startDate (Date)
+  models/Student.js         studentCode, fullName, email, dob (Date), tuitionFee (Decimal128), classId (ref Class)
+  controllers/              CRUD + status code (201, 204, 400, 404, 409)
+  routes/                   router.route('/') và router.route('/:id')
+  utils/handleError.js      CastError/ValidationError/duplicate key → JSON { message }
+  seed.js                   dữ liệu mẫu
+  smoke-test.js             kiểm tra CRUD và format JSON bằng assert
+client/src/
+  api/classApi.js           CRUD bằng fetch
+  api/studentApi.js         CRUD bằng axios
+  utils/format.js           xử lý Decimal128, Date, lỗi axios
+  components/               ClassPanel, StudentPanel, RawJson (xem JSON gốc)
+```
+
+## API
+
+| Method | Endpoint | Dữ liệu gửi đi | Express đọc ở | Kết quả |
+|---|---|---|---|---|
+| GET | `/api/classes` | – | – | 200, mảng lớp |
+| GET | `/api/classes/:id` | params | `req.params.id` | 200 / 404 / 400 (id sai định dạng) |
+| POST | `/api/classes` | body JSON | `req.body` | 201 / 400 / 409 (trùng mã) |
+| PUT | `/api/classes/:id` | params + body | `req.params`, `req.body` | 200 / 400 / 404 |
+| DELETE | `/api/classes/:id` | params | `req.params.id` | 204 / 404 / 409 (lớp còn sinh viên) |
+| GET | `/api/students?classId=&search=` | query | `req.query` | 200, mảng sinh viên (đã populate lớp) |
+| GET | `/api/students/:id` | params | `req.params.id` | 200 / 404 |
+| POST | `/api/students` | body JSON | `req.body` | 201 / 400 |
+| PUT | `/api/students/:id` | params + body | `req.params`, `req.body` | 200 / 400 / 404 |
+| DELETE | `/api/students/:id` | params | `req.params.id` | 204 / 404 |
+
+Lỗi luôn trả về dạng `{ "message": "..." }`.
+
+## Format dữ liệu: MongoDB (BSON) → JSON
+
+Một sinh viên khi trả về từ `GET /api/students`:
+
+```json
+{
+  "_id": "6b18baa8b0d4d0cb58f71a4b",
+  "studentCode": "HE180003",
+  "fullName": "Lê Hoàng Cường",
+  "dob": "2004-11-02T00:00:00.000Z",
+  "tuitionFee": { "$numberDecimal": "14250000.50" },
+  "classId": { "_id": "6b18ba257219bf741850ded2", "code": "SE1801", "name": "Software Engineering 1" },
+  "createdAt": "2026-12-09T02:19:20.401Z",
+  "updatedAt": "2026-12-09T02:19:20.401Z",
+  "__v": 0
+}
+```
+
+| Kiểu trong MongoDB | Thành gì trong JSON | Client xử lý |
+|---|---|---|
+| `ObjectId` | chuỗi `"6b18..."` | dùng `_id` (không phải `id`), làm `key` khi render list |
+| `Date` | chuỗi ISO `"2004-11-02T00:00:00.000Z"` | `new Date(iso).toLocaleDateString()`; `input type="date"` cần `iso.slice(0, 10)` |
+| `Decimal128` | object `{ "$numberDecimal": "..." }` | `Number(value.$numberDecimal)` |
+| Ref chưa populate | chuỗi id | `s.classId` là string |
+| Ref đã populate | object | `s.classId.code`; khi sửa phải lấy lại `s.classId._id` |
+| `__v`, `createdAt`, `updatedAt` | thêm tự động | bỏ qua hoặc hiển thị |
+
+Xem trực tiếp trong app: mở mục **Raw JSON từ API** ở mỗi bảng.
+
+## Kịch bản demo
+
+1. **Server + database:** `npm run seed`, `npm run dev`, mở MongoDB Compass xem collection `classes`, `students`.
+2. **Test bằng Postman:** `GET /api/students` (populate, Date, Decimal128), `POST /api/classes` với body JSON (201), POST lại cùng mã (409), `GET /api/classes/abc` (400).
+3. **Lỗi CORS:** comment dòng `app.use(cors(...))` trong `server/app.js`, reload React. Console báo lỗi CORS trong khi Postman vẫn gọi được. Bỏ comment để app chạy lại.
+4. **React CRUD:** thêm, sửa, xoá lớp (fetch) và sinh viên (axios). Mở tab Network để xem method, query string, request body, status 201/204.
+5. **Lỗi có kiểm soát:** xoá lớp còn sinh viên (409), nhập email sai (400 từ validator). Thông báo lấy từ `message` trong JSON lỗi.
