@@ -1,0 +1,35 @@
+[
+  {
+    "_id": {
+      "$oid": "6b18ba257219bf741850ded2"
+    },
+    "code": "AI1801",
+    "name": "Artificial Intelligence",
+    "room": "AL-205",
+    "startDate": {
+      "$date": "2026-09-14T00:00:00Z"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "6b18ba257219bf741850ded0"
+    },
+    "code": "SE1801",
+    "name": "Software Engineering 1",
+    "room": "BE-301",
+    "startDate": {
+      "$date": "2026-09-07T00:00:00Z"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "6b18ba257219bf741850ded1"
+    },
+    "code": "SE1802",
+    "name": "Software Engineering 2",
+    "room": "BE-302",
+    "startDate": {
+      "$date": "2026-09-07T00:00:00Z"
+    }
+  }
+]

@@ -21,7 +21,7 @@ React (Vite, :5173)  ──HTTP/JSON──▶  Express (:5000)  ──Mongoose�
 # Terminal 1: server
 cd server
 npm install
-npm run seed      # tạo 3 lớp + 7 sinh viên mẫu (xoá dữ liệu cũ trong db sdn302_demo)
+npm run seed      # nạp 3 lớp + 7 sinh viên từ server/db/*.json (xoá dữ liệu cũ trong db sdn302_demo)
 npm run dev       # http://localhost:5000
 
 # Terminal 2: client
@@ -43,7 +43,9 @@ server/
   controllers/              CRUD + status code (201, 204, 400, 404, 409)
   routes/                   router.route('/') và router.route('/:id')
   utils/handleError.js      CastError/ValidationError/duplicate key → JSON { message }
-  seed.js                   dữ liệu mẫu
+  db/classes.json           dữ liệu mẫu collection classes (MongoDB Extended JSON)
+  db/students.json          dữ liệu mẫu collection students
+  seed.js                   nạp db/*.json vào MongoDB
   smoke-test.js             kiểm tra CRUD và format JSON bằng assert
 client/src/
   api/classApi.js           CRUD bằng fetch
@@ -68,6 +70,25 @@ client/src/
 | DELETE | `/api/students/:id` | params | `req.params.id` | 204 / 404 |
 
 Lỗi luôn trả về dạng `{ "message": "..." }`.
+
+## Dữ liệu mẫu (`server/db/`)
+
+Mỗi file là một collection, viết theo **MongoDB Extended JSON** để giữ kiểu dữ liệu khi import:
+
+```json
+{
+  "_id": { "$oid": "6b18ba257219bf741850ded5" },
+  "dob": { "$date": "2004-11-02T00:00:00Z" },
+  "tuitionFee": { "$numberDecimal": "14250000.50" },
+  "classId": { "$oid": "6b18ba257219bf741850ded0" }
+}
+```
+
+Nếu viết JSON thường (`"dob": "2004-11-02"`), MongoDB sẽ lưu thành string chứ không phải Date. `_id` cố định nên ID dùng trong Postman không đổi sau mỗi lần seed.
+
+Ba cách nạp dữ liệu: `npm run seed`, MongoDB Compass (Add Data → Import JSON), hoặc
+`mongoimport --db sdn302_demo --collection classes --jsonArray --file server/db/classes.json`.
+Riêng hai cách sau không tự thêm `createdAt`, `updatedAt`, `__v`.
 
 ## Format dữ liệu: MongoDB (BSON) → JSON
 

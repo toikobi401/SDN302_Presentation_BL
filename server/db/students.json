@@ -1,0 +1,121 @@
+[
+  {
+    "_id": {
+      "$oid": "6b18ba257219bf741850ded3"
+    },
+    "studentCode": "HE180001",
+    "fullName": "Nguyễn Văn An",
+    "email": "an.nv@example.com",
+    "dob": {
+      "$date": "2004-03-12T00:00:00Z"
+    },
+    "tuitionFee": {
+      "$numberDecimal": "28500000"
+    },
+    "classId": {
+      "$oid": "6b18ba257219bf741850ded0"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "6b18ba257219bf741850ded4"
+    },
+    "studentCode": "HE180002",
+    "fullName": "Trần Thị Bình",
+    "email": "binh.tt@example.com",
+    "dob": {
+      "$date": "2004-07-25T00:00:00Z"
+    },
+    "tuitionFee": {
+      "$numberDecimal": "28500000"
+    },
+    "classId": {
+      "$oid": "6b18ba257219bf741850ded0"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "6b18ba257219bf741850ded5"
+    },
+    "studentCode": "HE180003",
+    "fullName": "Lê Hoàng Cường",
+    "email": "cuong.lh@example.com",
+    "dob": {
+      "$date": "2004-11-02T00:00:00Z"
+    },
+    "tuitionFee": {
+      "$numberDecimal": "14250000.50"
+    },
+    "classId": {
+      "$oid": "6b18ba257219bf741850ded0"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "6b18ba257219bf741850ded6"
+    },
+    "studentCode": "HE180004",
+    "fullName": "Phạm Minh Dũng",
+    "email": "dung.pm@example.com",
+    "dob": {
+      "$date": "2004-01-30T00:00:00Z"
+    },
+    "tuitionFee": {
+      "$numberDecimal": "28500000"
+    },
+    "classId": {
+      "$oid": "6b18ba257219bf741850ded1"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "6b18ba257219bf741850ded7"
+    },
+    "studentCode": "HE180005",
+    "fullName": "Hoàng Thu Hà",
+    "email": "ha.ht@example.com",
+    "dob": {
+      "$date": "2004-05-18T00:00:00Z"
+    },
+    "tuitionFee": {
+      "$numberDecimal": "28500000"
+    },
+    "classId": {
+      "$oid": "6b18ba257219bf741850ded1"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "6b18ba257219bf741850ded8"
+    },
+    "studentCode": "HE180006",
+    "fullName": "Vũ Đức Khang",
+    "email": "khang.vd@example.com",
+    "dob": {
+      "$date": "2004-09-09T00:00:00Z"
+    },
+    "tuitionFee": {
+      "$numberDecimal": "30000000"
+    },
+    "classId": {
+      "$oid": "6b18ba257219bf741850ded2"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "6b18ba257219bf741850ded9"
+    },
+    "studentCode": "HE180007",
+    "fullName": "Đỗ Ngọc Lan",
+    "email": "lan.dn@example.com",
+    "dob": {
+      "$date": "2004-12-21T00:00:00Z"
+    },
+    "tuitionFee": {
+      "$numberDecimal": "30000000"
+    },
+    "classId": {
+      "$oid": "6b18ba257219bf741850ded2"
+    }
+  }
+]
