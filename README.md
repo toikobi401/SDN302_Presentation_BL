@@ -13,22 +13,33 @@ React (Vite, :5173)  ──HTTP/JSON──▶  Express (:5000)  ──Mongoose�
 ## Yêu cầu
 
 - Node.js 18 trở lên
-- MongoDB chạy local ở `mongodb://127.0.0.1:27017` (có thể đổi qua biến môi trường `MONGO_URI`)
+- MongoDB chạy local ở `mongodb://127.0.0.1:27017` (đổi qua `MONGO_URI` trong `server/.env`)
 
 ## Chạy demo
 
 ```bash
 # Terminal 1: server
 cd server
+cp .env.example .env
 npm install
 npm run seed      # nạp 3 lớp + 7 sinh viên từ server/db/*.json (xoá dữ liệu cũ trong db sdn302_demo)
 npm run dev       # http://localhost:5000
 
 # Terminal 2: client
 cd client
+cp .env.example .env
 npm install
 npm run dev       # http://localhost:5173
 ```
+
+Biến môi trường (không có `.env` thì code dùng đúng các giá trị mặc định này):
+
+| File | Biến | Mặc định | Ý nghĩa |
+|---|---|---|---|
+| `server/.env` | `PORT` | `5000` | port của API |
+| `server/.env` | `MONGO_URI` | `mongodb://127.0.0.1:27017/sdn302_demo` | chuỗi kết nối MongoDB |
+| `server/.env` | `CLIENT_URL` | `http://localhost:5173` | origin được phép gọi API (CORS) |
+| `client/.env` | `VITE_API_URL` | `http://localhost:5000/api` | địa chỉ API mà React gọi tới |
 
 Kiểm tra nhanh API trước khi thuyết trình (server đang chạy): `cd server && npm run smoke`.
 

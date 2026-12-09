@@ -1,3 +1,5 @@
+require('dotenv').config({ quiet: true });
+
 // Xoá và nạp lại dữ liệu mẫu từ db/*.json: npm run seed
 // File JSON viết theo MongoDB Extended JSON ($oid, $date, $numberDecimal) để giữ đúng kiểu
 // ObjectId / Date / Decimal128 khi import (cũng import được bằng Compass hoặc mongoimport --jsonArray).
