@@ -7,7 +7,7 @@ const app = express();
 const PORT = process.env.PORT || 5000;
 
 // CORS DEMO: comment out this line -> the browser blocks React (localhost:3000), Postman still works
-// app.use(cors({ origin: process.env.CLIENT_URL || 'http://localhost:3000' }));
+app.use(cors({ origin: process.env.CLIENT_URL || 'http://localhost:3000' }));
 
 // Parse JSON body -> req.body. Without this line req.body is undefined
 app.use(express.json());
