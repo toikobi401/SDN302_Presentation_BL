@@ -1,6 +1,7 @@
 // Runs CRUD over HTTP to check the API before the demo: npm run dev (another terminal), then npm run smoke
 // Only creates/deletes SMOKE* records, never touches the seed data.
 const assert = require('node:assert/strict');
+const { ageOf } = require('./utils/formatters');
 
 const API = process.env.API_URL || 'http://localhost:5000/api';
 
@@ -26,7 +27,16 @@ const main = async () => {
   assert.equal((await call('POST', '/classes', { code: 'SMOKE02' })).status, 400);
   assert.equal((await call('GET', '/classes/abc')).status, 400); // CastError
 
-  r = await call('POST', '/students', { studentCode: 'smoke001', fullName: 'Smoke Student', tuitionFee: '1000.50', classId });
+  r = await call('POST', '/students', {
+    studentCode: 'smoke001',
+    fullName: 'Smoke Student',
+    tuitionFee: '1000.50',
+    dob: '2000-06-15',
+    classId,
+    address: { street: '1 Test St', city: 'Huế', country: 'Việt Nam' },
+    grades: [{ subject: 'A', score: 7 }, { subject: 'B', score: 9 }],
+    internalNote: 'staff only',
+  });
   assert.equal(r.status, 201);
   assert.deepEqual(r.data.tuitionFee, { $numberDecimal: '1000.50' }); // Decimal128 -> object
   assert.equal(r.data.classId, classId); // not populated: just the id
@@ -36,6 +46,36 @@ const main = async () => {
   assert.equal(r.status, 200);
   assert.equal(r.data.length, 1);
   assert.equal(r.data[0].classId.code, 'SMOKE01'); // populated: object
+
+  // Server-formatted view: shaped JSON, internal fields hidden
+  r = await call('GET', `/students/${studentId}?view=formatted`);
+  assert.equal(r.status, 200);
+  const f = r.data;
+  assert.equal(f.id, studentId);
+  assert.equal(f._id, undefined);
+  assert.equal(f.__v, undefined);
+  assert.equal(f.internalNote, undefined);
+  assert.equal(f.tuitionFee, 1000.5); // Decimal128 -> number
+  assert.equal(f.tuitionFeeText, '1.000,5 ₫');
+  assert.equal(f.dobText, '15/06/2000');
+  assert.equal(typeof f.age, 'number');
+  assert.deepEqual(f.address, { street: '1 Test St', city: 'Huế', country: 'Việt Nam' });
+  assert.equal(f.fullAddress, '1 Test St, Huế, Việt Nam');
+  assert.deepEqual(f.grades.map((g) => g.subject), ['B', 'A']); // sorted by score
+  assert.equal(f.gpa, 8);
+  assert.equal(f.className, 'SMOKE01'); // populated class flattened
+
+  r = await call('GET', `/students?view=formatted&search=smoke`);
+  assert.equal(r.data.length, 1);
+  assert.equal(r.data[0].id, studentId);
+
+  r = await call('GET', '/classes?view=formatted');
+  const stats = r.data.find((c) => c.code === 'SMOKE01');
+  assert.equal(stats.studentCount, 1);
+  assert.equal(stats.avgTuition, 1001); // MongoDB $avg, rounded by the server
+  assert.equal(stats._id, undefined);
+
+  assert.equal((await call('PUT', `/students/${studentId}`, { grades: [{ subject: 'X', score: 11 }] })).status, 400);
 
   r = await call('PUT', `/students/${studentId}`, { fullName: 'Smoke Updated', email: 'not-an-email' });
   assert.equal(r.status, 400); // runValidators
@@ -48,6 +88,10 @@ const main = async () => {
   assert.equal((await call('GET', `/students/${studentId}`)).status, 404);
   assert.equal((await call('DELETE', `/classes/${classId}`)).status, 204);
   assert.equal((await call('GET', '/nope')).status, 404);
+
+  // age boundary: the day before and on the birthday
+  assert.equal(ageOf(new Date('2004-03-12'), new Date('2026-03-11')), 21);
+  assert.equal(ageOf(new Date('2004-03-12'), new Date('2026-03-12')), 22);
 
   console.log('Smoke test passed');
 };

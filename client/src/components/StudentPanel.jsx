@@ -4,9 +4,9 @@ import { getStudents, createStudent, updateStudent, deleteStudent } from '../api
 import { decimalToNumber, errorMessage, formatDate, formatMoney, toDateInput } from '../utils/format';
 import RawJson from './RawJson';
 
-const emptyForm = { studentCode: '', fullName: '', email: '', dob: '', tuitionFee: '', classId: '' };
+const emptyForm = { studentCode: '', fullName: '', email: '', dob: '', tuitionFee: '', classId: '', street: '', city: '', country: '' };
 
-export default function StudentPanel({ classes }) {
+export default function StudentPanel({ classes, onChanged }) {
   const [students, setStudents] = useState([]);
   const [filter, setFilter] = useState({ classId: '', search: '' });
   const [loading, setLoading] = useState(true);
@@ -44,13 +44,15 @@ export default function StudentPanel({ classes }) {
 
   const submit = async (e) => {
     e.preventDefault();
-    // Empty strings cannot be cast to Decimal128/Date -> send null
-    const body = { ...form, tuitionFee: form.tuitionFee || null, dob: form.dob || null };
+    // Flat inputs -> nested address object; empty strings cannot be cast to Decimal128/Date -> send null
+    const { street, city, country, ...rest } = form;
+    const body = { ...rest, tuitionFee: rest.tuitionFee || null, dob: rest.dob || null, address: { street, city, country } };
     try {
       if (editingId) await updateStudent(editingId, body); // PUT /students/:id
       else await createStudent(body); // POST /students
       reset();
       load();
+      onChanged?.();
     } catch (err) {
       setError(errorMessage(err));
     }
@@ -65,6 +67,9 @@ export default function StudentPanel({ classes }) {
       dob: toDateInput(s.dob),
       tuitionFee: decimalToNumber(s.tuitionFee) ?? '',
       classId: s.classId?._id ?? s.classId, // populated: object; not populated: id string
+      street: s.address?.street ?? '',
+      city: s.address?.city ?? '',
+      country: s.address?.country ?? '',
     });
     setError('');
   };
@@ -74,6 +79,7 @@ export default function StudentPanel({ classes }) {
     try {
       await deleteStudent(s._id); // DELETE /students/:id -> 204
       load();
+      onChanged?.();
     } catch (err) {
       setError(errorMessage(err));
     }
@@ -124,7 +130,16 @@ export default function StudentPanel({ classes }) {
             <Col md={2}>
               <Form.Control name="tuitionFee" type="number" step="any" placeholder="Học phí" value={form.tuitionFee} onChange={change} />
             </Col>
-            <Col md={3}>
+            <Col md={4}>
+              <Form.Control name="street" placeholder="Số nhà, đường" value={form.street} onChange={change} />
+            </Col>
+            <Col md={2}>
+              <Form.Control name="city" placeholder="Thành phố" value={form.city} onChange={change} />
+            </Col>
+            <Col md={2}>
+              <Form.Control name="country" placeholder="Quốc gia" value={form.country} onChange={change} />
+            </Col>
+            <Col md={4}>
               <Form.Select name="classId" value={form.classId} onChange={change} aria-label="Lớp">
                 <option value="">-- Chọn lớp * --</option>
                 {classOptions}

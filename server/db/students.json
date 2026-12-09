@@ -14,7 +14,27 @@
     },
     "classId": {
       "$oid": "6b18ba257219bf741850ded0"
-    }
+    },
+    "address": {
+      "street": "12 Lê Lợi",
+      "city": "Huế",
+      "country": "Việt Nam"
+    },
+    "grades": [
+      {
+        "subject": "SDN302",
+        "score": 8.5
+      },
+      {
+        "subject": "PRN212",
+        "score": 7.0
+      },
+      {
+        "subject": "SWP391",
+        "score": 9.0
+      }
+    ],
+    "internalNote": "Scholarship review in May"
   },
   {
     "_id": {
@@ -31,7 +51,26 @@
     },
     "classId": {
       "$oid": "6b18ba257219bf741850ded0"
-    }
+    },
+    "address": {
+      "street": "45 Nguyễn Huệ",
+      "city": "Hồ Chí Minh",
+      "country": "Việt Nam"
+    },
+    "grades": [
+      {
+        "subject": "SDN302",
+        "score": 9.5
+      },
+      {
+        "subject": "PRN212",
+        "score": 8.0
+      },
+      {
+        "subject": "SWP391",
+        "score": 8.5
+      }
+    ]
   },
   {
     "_id": {
@@ -48,7 +87,23 @@
     },
     "classId": {
       "$oid": "6b18ba257219bf741850ded0"
-    }
+    },
+    "address": {
+      "street": "8 Trần Phú",
+      "city": "Đà Nẵng",
+      "country": "Việt Nam"
+    },
+    "grades": [
+      {
+        "subject": "SDN302",
+        "score": 6.5
+      },
+      {
+        "subject": "PRN212",
+        "score": 7.5
+      }
+    ],
+    "internalNote": "Paying tuition in two installments"
   },
   {
     "_id": {
@@ -65,7 +120,26 @@
     },
     "classId": {
       "$oid": "6b18ba257219bf741850ded1"
-    }
+    },
+    "address": {
+      "street": "102 Hai Bà Trưng",
+      "city": "Hà Nội",
+      "country": "Việt Nam"
+    },
+    "grades": [
+      {
+        "subject": "SDN302",
+        "score": 7.0
+      },
+      {
+        "subject": "PRN212",
+        "score": 6.0
+      },
+      {
+        "subject": "SWP391",
+        "score": 8.0
+      }
+    ]
   },
   {
     "_id": {
@@ -82,7 +156,26 @@
     },
     "classId": {
       "$oid": "6b18ba257219bf741850ded1"
-    }
+    },
+    "address": {
+      "street": "27 Lý Thường Kiệt",
+      "city": "Hà Nội",
+      "country": "Việt Nam"
+    },
+    "grades": [
+      {
+        "subject": "SDN302",
+        "score": 9.0
+      },
+      {
+        "subject": "PRN212",
+        "score": 9.5
+      },
+      {
+        "subject": "SWP391",
+        "score": 10.0
+      }
+    ]
   },
   {
     "_id": {
@@ -99,7 +192,14 @@
     },
     "classId": {
       "$oid": "6b18ba257219bf741850ded2"
-    }
+    },
+    "address": {
+      "street": "5 Bạch Đằng",
+      "city": "Hải Phòng",
+      "country": "Việt Nam"
+    },
+    "grades": [],
+    "internalNote": "Transferred in this semester, no grades yet"
   },
   {
     "_id": {
@@ -116,6 +216,24 @@
     },
     "classId": {
       "$oid": "6b18ba257219bf741850ded2"
-    }
+    },
+    "address": {
+      "city": "Cần Thơ",
+      "country": "Việt Nam"
+    },
+    "grades": [
+      {
+        "subject": "SDN302",
+        "score": 8.0
+      },
+      {
+        "subject": "PRN212",
+        "score": 8.5
+      },
+      {
+        "subject": "SWP391",
+        "score": 7.5
+      }
+    ]
   }
 ]

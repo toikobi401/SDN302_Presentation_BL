@@ -9,3 +9,7 @@ export const getStudents = (params) => api.get('/students', { params }).then((re
 export const createStudent = (data) => api.post('/students', data).then((res) => res.data);
 export const updateStudent = (id, data) => api.put(`/students/${id}`, data).then((res) => res.data);
 export const deleteStudent = (id) => api.delete(`/students/${id}`);
+
+// Same endpoint, shaped by the server: the client renders the fields as they are
+export const getFormattedStudents = (params) =>
+  api.get('/students', { params: { ...params, view: 'formatted' } }).then((res) => res.data);

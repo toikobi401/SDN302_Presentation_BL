@@ -1,11 +1,28 @@
 const Class = require('../models/Class');
 const Student = require('../models/Student');
 const handleError = require('../utils/handleError');
+const { formatClassStats } = require('../utils/formatters');
 
-// GET /api/classes
+// GET /api/classes, or /api/classes?view=formatted for per-class stats computed by MongoDB
 exports.getAll = async (req, res) => {
   try {
-    res.json(await Class.find().sort({ code: 1 }));
+    if (req.query.view !== 'formatted') return res.json(await Class.find().sort({ code: 1 }));
+
+    const stats = await Class.aggregate([
+      { $sort: { code: 1 } },
+      { $lookup: { from: 'students', localField: '_id', foreignField: 'classId', as: 'students' } },
+      {
+        $project: {
+          code: 1,
+          name: 1,
+          room: 1,
+          startDate: 1,
+          studentCount: { $size: '$students' },
+          avgTuition: { $avg: '$students.tuitionFee' }, // null when the class is empty
+        },
+      },
+    ]);
+    res.json(stats.map(formatClassStats));
   } catch (err) {
     handleError(res, err);
   }

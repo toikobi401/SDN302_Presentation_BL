@@ -78,6 +78,8 @@ client/src/
 | PUT | `/api/classes/:id` | params + body | `req.params`, `req.body` | 200 / 400 / 404 |
 | DELETE | `/api/classes/:id` | params | `req.params.id` | 204 / 404 / 409 (lớp còn sinh viên) |
 | GET | `/api/students?classId=&search=` | query | `req.query` | 200, mảng sinh viên (đã populate lớp) |
+| GET | `/api/students?view=formatted` | query | `req.query.view` | 200, sinh viên đã được server định dạng (xem bên dưới) |
+| GET | `/api/classes?view=formatted` | query | `req.query.view` | 200, thống kê lớp bằng aggregation: `studentCount`, `avgTuition` |
 | GET | `/api/students/:id` | params | `req.params.id` | 200 / 404 |
 | POST | `/api/students` | body JSON | `req.body` | 201 / 400 |
 | PUT | `/api/students/:id` | params + body | `req.params`, `req.body` | 200 / 400 / 404 |
@@ -132,6 +134,21 @@ Một sinh viên khi trả về từ `GET /api/students`:
 | `__v`, `createdAt`, `updatedAt` | thêm tự động | bỏ qua hoặc hiển thị |
 
 Xem trực tiếp trong app: mở mục **Raw JSON từ API** ở mỗi bảng.
+
+## Format ở server: `?view=formatted`
+
+Cùng một endpoint, thêm `?view=formatted` thì server tự định dạng dữ liệu (hàm `formatStudent` / `formatClassStats` trong `server/utils/formatters.js`). Client chỉ việc hiển thị (bảng "Dữ liệu đã format ở server" trong app).
+
+| Raw (`GET /api/students`) | Formatted (`?view=formatted`) |
+|---|---|
+| `_id`, `__v`, `createdAt`, `updatedAt`, `internalNote` | chỉ còn `id`; field nội bộ bị ẩn (whitelist) |
+| `tuitionFee: { "$numberDecimal": "28500000" }` | `tuitionFee: 28500000`, `tuitionFeeText: "28.500.000 ₫"` |
+| `dob: "2004-03-12T00:00:00.000Z"` | `dobText: "12/03/2004"`, `age: 22` |
+| `classId: { _id, code, name }` | `classId: "6b18…"`, `className: "SE1801"` |
+| `address: { street, city, country }` (có thể thiếu field) | `address` luôn đủ 3 field (thiếu là `null`) + `fullAddress` |
+| `grades: [{ subject, score }]` | `grades` sắp theo điểm giảm dần + `gpa` |
+
+`GET /api/classes?view=formatted` dùng `$lookup` + `$size` + `$avg` để MongoDB tự đếm số sinh viên và tính học phí trung bình mỗi lớp.
 
 ## Kịch bản demo
 

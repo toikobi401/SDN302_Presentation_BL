@@ -17,3 +17,4 @@ export const getClasses = () => request('/classes'); // GET
 export const createClass = (data) => request('/classes', { method: 'POST', body: JSON.stringify(data) });
 export const updateClass = (id, data) => request(`/classes/${id}`, { method: 'PUT', body: JSON.stringify(data) });
 export const deleteClass = (id) => request(`/classes/${id}`, { method: 'DELETE' });
+export const getClassStats = () => request('/classes?view=formatted'); // stats computed by MongoDB

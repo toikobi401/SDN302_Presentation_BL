@@ -1,12 +1,16 @@
 const Student = require('../models/Student');
 const Class = require('../models/Class');
 const handleError = require('../utils/handleError');
+const { formatStudent } = require('../utils/formatters');
 
 const escapeRegex = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
+// ?view=formatted -> shaped by the server; anything else -> raw Mongoose documents
+const isFormatted = (req) => req.query.view === 'formatted';
+
 const classMissing = async (classId) => classId !== undefined && !(await Class.exists({ _id: classId }));
 
-// GET /api/students?classId=...&search=...  -> reads req.query (values are always strings)
+// GET /api/students?classId=...&search=...&view=formatted  -> reads req.query (values are always strings)
 exports.getAll = async (req, res) => {
   try {
     const { classId, search } = req.query;
@@ -15,10 +19,11 @@ exports.getAll = async (req, res) => {
     if (classId) filter.classId = String(classId);
     if (search) filter.fullName = { $regex: escapeRegex(String(search)), $options: 'i' };
 
-    const students = await Student.find(filter)
+    const query = Student.find(filter)
       .populate('classId', 'code name') // ObjectId -> { _id, code, name }
       .sort({ studentCode: 1 });
-    res.json(students);
+    if (isFormatted(req)) return res.json((await query.lean()).map((s) => formatStudent(s)));
+    res.json(await query);
   } catch (err) {
     handleError(res, err);
   }
@@ -27,9 +32,10 @@ exports.getAll = async (req, res) => {
 // GET /api/students/:id
 exports.getById = async (req, res) => {
   try {
-    const found = await Student.findById(req.params.id).populate('classId', 'code name');
+    const query = Student.findById(req.params.id).populate('classId', 'code name');
+    const found = isFormatted(req) ? await query.lean() : await query;
     if (!found) return res.status(404).json({ message: 'Student not found' });
-    res.json(found);
+    res.json(isFormatted(req) ? formatStudent(found) : found);
   } catch (err) {
     handleError(res, err);
   }
