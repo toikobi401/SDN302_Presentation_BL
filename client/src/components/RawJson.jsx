@@ -1,9 +1,17 @@
+import { Accordion } from 'react-bootstrap';
+
 // Hiện nguyên JSON API trả về: để thấy _id, Date, Decimal128, populate
 export default function RawJson({ data }) {
   return (
-    <details className="raw">
-      <summary>Raw JSON từ API</summary>
-      <pre>{JSON.stringify(data, null, 2)}</pre>
-    </details>
+    <Accordion className="mt-3">
+      <Accordion.Item eventKey="raw">
+        <Accordion.Header>Raw JSON từ API</Accordion.Header>
+        <Accordion.Body className="p-0">
+          <pre className="bg-dark text-light small m-0 p-3 overflow-auto" style={{ maxHeight: 360 }}>
+            {JSON.stringify(data, null, 2)}
+          </pre>
+        </Accordion.Body>
+      </Accordion.Item>
+    </Accordion>
   );
 }

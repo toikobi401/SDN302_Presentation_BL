@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { Alert, Badge, Button, Card, Col, Form, Row, Spinner, Table } from 'react-bootstrap';
 import { getStudents, createStudent, updateStudent, deleteStudent } from '../api/studentApi';
 import { decimalToNumber, errorMessage, formatDate, formatMoney, toDateInput } from '../utils/format';
 import RawJson from './RawJson';
@@ -78,64 +79,98 @@ export default function StudentPanel({ classes }) {
     }
   };
 
+  const classOptions = classes.map((c) => <option key={c._id} value={c._id}>{c.code}</option>);
+
   return (
-    <section>
-      <h2>Students <small>(axios)</small></h2>
+    <Card className="mb-4 shadow-sm">
+      <Card.Header as="h5">
+        Students <Badge bg="info">axios</Badge>
+      </Card.Header>
+      <Card.Body>
+        <Row className="g-2 mb-3">
+          <Col md={3}>
+            <Form.Select
+              aria-label="Lọc theo lớp"
+              value={filter.classId}
+              onChange={(e) => setFilter({ ...filter, classId: e.target.value })}
+            >
+              <option value="">Tất cả lớp</option>
+              {classOptions}
+            </Form.Select>
+          </Col>
+          <Col md={5}>
+            <Form.Control
+              placeholder="Tìm theo tên..."
+              value={filter.search}
+              onChange={(e) => setFilter({ ...filter, search: e.target.value })}
+            />
+          </Col>
+        </Row>
 
-      <div className="form">
-        <select value={filter.classId} onChange={(e) => setFilter({ ...filter, classId: e.target.value })}>
-          <option value="">Tất cả lớp</option>
-          {classes.map((c) => <option key={c._id} value={c._id}>{c.code}</option>)}
-        </select>
-        <input
-          placeholder="Tìm theo tên..."
-          value={filter.search}
-          onChange={(e) => setFilter({ ...filter, search: e.target.value })}
-        />
-      </div>
+        <Form onSubmit={submit} className="mb-3 p-3 bg-light rounded">
+          <Row className="g-2">
+            <Col md={2}>
+              <Form.Control name="studentCode" placeholder="MSSV *" value={form.studentCode} onChange={change} />
+            </Col>
+            <Col md={3}>
+              <Form.Control name="fullName" placeholder="Họ tên *" value={form.fullName} onChange={change} />
+            </Col>
+            <Col md={3}>
+              <Form.Control name="email" placeholder="Email" value={form.email} onChange={change} />
+            </Col>
+            <Col md={2}>
+              <Form.Control name="dob" type="date" value={form.dob} onChange={change} aria-label="Ngày sinh" />
+            </Col>
+            <Col md={2}>
+              <Form.Control name="tuitionFee" type="number" step="any" placeholder="Học phí" value={form.tuitionFee} onChange={change} />
+            </Col>
+            <Col md={3}>
+              <Form.Select name="classId" value={form.classId} onChange={change} aria-label="Lớp">
+                <option value="">-- Chọn lớp * --</option>
+                {classOptions}
+              </Form.Select>
+            </Col>
+            <Col md={3} className="d-flex gap-2">
+              <Button type="submit" variant={editingId ? 'warning' : 'primary'} className="flex-grow-1">
+                {editingId ? 'Cập nhật' : 'Thêm sinh viên'}
+              </Button>
+              {editingId && <Button variant="outline-secondary" onClick={reset}>Huỷ</Button>}
+            </Col>
+          </Row>
+        </Form>
+        {error && <Alert variant="danger" dismissible onClose={() => setError('')}>{error}</Alert>}
 
-      <form onSubmit={submit} className="form">
-        <input name="studentCode" placeholder="MSSV *" value={form.studentCode} onChange={change} />
-        <input name="fullName" placeholder="Họ tên *" value={form.fullName} onChange={change} />
-        <input name="email" placeholder="Email" value={form.email} onChange={change} />
-        <input name="dob" type="date" value={form.dob} onChange={change} />
-        <input name="tuitionFee" type="number" step="any" placeholder="Học phí" value={form.tuitionFee} onChange={change} />
-        <select name="classId" value={form.classId} onChange={change}>
-          <option value="">-- Chọn lớp * --</option>
-          {classes.map((c) => <option key={c._id} value={c._id}>{c.code}</option>)}
-        </select>
-        <button type="submit">{editingId ? 'Cập nhật' : 'Thêm sinh viên'}</button>
-        {editingId && <button type="button" onClick={reset}>Huỷ</button>}
-      </form>
-      {error && <p className="error">{error}</p>}
-
-      {loading && <p>Đang tải...</p>}
-      {loadError && <p className="error">{loadError}</p>}
-      {!loading && !loadError && (
-        <table>
-          <thead>
-            <tr><th>MSSV</th><th>Họ tên</th><th>Email</th><th>Ngày sinh</th><th>Học phí</th><th>Lớp</th><th></th></tr>
-          </thead>
-          <tbody>
-            {students.length === 0 && <tr><td colSpan="7">Không có sinh viên</td></tr>}
-            {students.map((s) => (
-              <tr key={s._id}>
-                <td>{s.studentCode}</td>
-                <td>{s.fullName}</td>
-                <td>{s.email}</td>
-                <td>{formatDate(s.dob)}</td>
-                <td className="num">{formatMoney(s.tuitionFee)}</td>
-                <td>{s.classId?.code}</td>
-                <td className="actions">
-                  <button onClick={() => edit(s)}>Sửa</button>
-                  <button onClick={() => remove(s)}>Xoá</button>
-                </td>
+        {loading && <Spinner animation="border" size="sm" />}
+        {loadError && <Alert variant="danger">{loadError}</Alert>}
+        {!loading && !loadError && (
+          <Table hover responsive className="align-middle text-nowrap mb-0">
+            <thead className="table-light">
+              <tr>
+                <th>MSSV</th><th>Họ tên</th><th>Email</th><th>Ngày sinh</th>
+                <th className="text-end">Học phí</th><th>Lớp</th><th></th>
               </tr>
-            ))}
-          </tbody>
-        </table>
-      )}
-      <RawJson data={students} />
-    </section>
+            </thead>
+            <tbody>
+              {students.length === 0 && <tr><td colSpan="7" className="text-muted">Không có sinh viên</td></tr>}
+              {students.map((s) => (
+                <tr key={s._id}>
+                  <td className="fw-semibold">{s.studentCode}</td>
+                  <td>{s.fullName}</td>
+                  <td>{s.email}</td>
+                  <td>{formatDate(s.dob)}</td>
+                  <td className="text-end font-monospace">{formatMoney(s.tuitionFee)}</td>
+                  <td><Badge bg="light" text="dark" className="border">{s.classId?.code}</Badge></td>
+                  <td className="text-end text-nowrap">
+                    <Button size="sm" variant="outline-primary" className="me-2" onClick={() => edit(s)}>Sửa</Button>
+                    <Button size="sm" variant="outline-danger" onClick={() => remove(s)}>Xoá</Button>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </Table>
+        )}
+        <RawJson data={students} />
+      </Card.Body>
+    </Card>
   );
 }

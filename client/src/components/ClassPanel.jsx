@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Alert, Badge, Button, Card, Col, Form, Row, Spinner, Table } from 'react-bootstrap';
 import { createClass, updateClass, deleteClass } from '../api/classApi';
 import { formatDate, toDateInput } from '../utils/format';
 import RawJson from './RawJson';
@@ -47,44 +48,61 @@ export default function ClassPanel({ classes, loading, loadError, onChanged }) {
   };
 
   return (
-    <section>
-      <h2>Classes <small>(fetch)</small></h2>
+    <Card className="mb-4 shadow-sm">
+      <Card.Header as="h5">
+        Classes <Badge bg="secondary">fetch</Badge>
+      </Card.Header>
+      <Card.Body>
+        <Form onSubmit={submit} className="mb-3">
+          <Row className="g-2">
+            <Col md={2}>
+              <Form.Control name="code" placeholder="Mã lớp *" value={form.code} onChange={change} />
+            </Col>
+            <Col md={4}>
+              <Form.Control name="name" placeholder="Tên lớp *" value={form.name} onChange={change} />
+            </Col>
+            <Col md={2}>
+              <Form.Control name="room" placeholder="Phòng" value={form.room} onChange={change} />
+            </Col>
+            <Col md={2}>
+              <Form.Control name="startDate" type="date" value={form.startDate} onChange={change} aria-label="Ngày khai giảng" />
+            </Col>
+            <Col md={2} className="d-flex gap-2">
+              <Button type="submit" variant={editingId ? 'warning' : 'primary'} className="flex-grow-1">
+                {editingId ? 'Cập nhật' : 'Thêm lớp'}
+              </Button>
+              {editingId && <Button variant="outline-secondary" onClick={reset}>Huỷ</Button>}
+            </Col>
+          </Row>
+        </Form>
+        {error && <Alert variant="danger" dismissible onClose={() => setError('')}>{error}</Alert>}
 
-      <form onSubmit={submit} className="form">
-        <input name="code" placeholder="Mã lớp *" value={form.code} onChange={change} />
-        <input name="name" placeholder="Tên lớp *" value={form.name} onChange={change} />
-        <input name="room" placeholder="Phòng" value={form.room} onChange={change} />
-        <input name="startDate" type="date" value={form.startDate} onChange={change} />
-        <button type="submit">{editingId ? 'Cập nhật' : 'Thêm lớp'}</button>
-        {editingId && <button type="button" onClick={reset}>Huỷ</button>}
-      </form>
-      {error && <p className="error">{error}</p>}
-
-      {loading && <p>Đang tải...</p>}
-      {loadError && <p className="error">{loadError}</p>}
-      {!loading && !loadError && (
-        <table>
-          <thead>
-            <tr><th>Mã</th><th>Tên</th><th>Phòng</th><th>Khai giảng</th><th></th></tr>
-          </thead>
-          <tbody>
-            {classes.length === 0 && <tr><td colSpan="5">Chưa có lớp nào</td></tr>}
-            {classes.map((c) => (
-              <tr key={c._id}>
-                <td>{c.code}</td>
-                <td>{c.name}</td>
-                <td>{c.room}</td>
-                <td>{formatDate(c.startDate)}</td>
-                <td className="actions">
-                  <button onClick={() => edit(c)}>Sửa</button>
-                  <button onClick={() => remove(c)}>Xoá</button>
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      )}
-      <RawJson data={classes} />
-    </section>
+        {loading && <Spinner animation="border" size="sm" />}
+        {loadError && <Alert variant="danger">{loadError}</Alert>}
+        {!loading && !loadError && (
+          <Table hover responsive className="align-middle mb-0">
+            <thead className="table-light">
+              <tr><th>Mã</th><th>Tên</th><th>Phòng</th><th>Khai giảng</th><th></th></tr>
+            </thead>
+            <tbody>
+              {classes.length === 0 && <tr><td colSpan="5" className="text-muted">Chưa có lớp nào</td></tr>}
+              {classes.map((c) => (
+                <tr key={c._id}>
+                  <td className="fw-semibold">{c.code}</td>
+                  <td>{c.name}</td>
+                  <td>{c.room}</td>
+                  <td>{formatDate(c.startDate)}</td>
+                  <td className="text-end text-nowrap">
+                    <Button size="sm" variant="outline-primary" className="me-2" onClick={() => edit(c)}>Sửa</Button>
+                    <Button size="sm" variant="outline-danger" onClick={() => remove(c)}>Xoá</Button>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </Table>
+        )}
+        <RawJson data={classes} />
+      </Card.Body>
+    </Card>
   );
 }

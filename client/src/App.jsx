@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
+import { Container, Navbar } from 'react-bootstrap';
 import { getClasses } from './api/classApi';
 import ClassPanel from './components/ClassPanel';
 import StudentPanel from './components/StudentPanel';
@@ -25,10 +26,16 @@ export default function App() {
   }, [loadClasses]);
 
   return (
-    <main>
-      <h1>SDN302 Demo: React → Express → MongoDB</h1>
-      <ClassPanel classes={classes} loading={loading} loadError={error} onChanged={loadClasses} />
-      <StudentPanel classes={classes} />
-    </main>
+    <>
+      <Navbar bg="dark" data-bs-theme="dark" className="mb-4">
+        <Container>
+          <Navbar.Brand>SDN302 Demo: React → Express → MongoDB</Navbar.Brand>
+        </Container>
+      </Navbar>
+      <Container>
+        <ClassPanel classes={classes} loading={loading} loadError={error} onChanged={loadClasses} />
+        <StudentPanel classes={classes} />
+      </Container>
+    </>
   );
 }

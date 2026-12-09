@@ -5,7 +5,7 @@ Source code demo cho bài thuyết trình SDN302: *"Trình bày cách call API t
 Chủ đề dữ liệu: **Classes** và **Students** (mỗi sinh viên thuộc một lớp), CRUD đầy đủ.
 
 ```
-React (Vite, :5173)  ──HTTP/JSON──▶  Express (:5000)  ──Mongoose──▶  MongoDB (:27017)
+React (CRA, :3000)   ──HTTP/JSON──▶  Express (:5000)  ──Mongoose──▶  MongoDB (:27017)
   classApi.js  → fetch                routes → controllers → models    db: sdn302_demo
   studentApi.js → axios
 ```
@@ -29,7 +29,7 @@ npm run dev       # http://localhost:5000
 cd client
 cp .env.example .env
 npm install
-npm run dev       # http://localhost:5173
+npm start         # http://localhost:3000
 ```
 
 Biến môi trường (không có `.env` thì code dùng đúng các giá trị mặc định này):
@@ -38,8 +38,8 @@ Biến môi trường (không có `.env` thì code dùng đúng các giá trị 
 |---|---|---|---|
 | `server/.env` | `PORT` | `5000` | port của API |
 | `server/.env` | `MONGO_URI` | `mongodb://127.0.0.1:27017/sdn302_demo` | chuỗi kết nối MongoDB |
-| `server/.env` | `CLIENT_URL` | `http://localhost:5173` | origin được phép gọi API (CORS) |
-| `client/.env` | `VITE_API_URL` | `http://localhost:5000/api` | địa chỉ API mà React gọi tới |
+| `server/.env` | `CLIENT_URL` | `http://localhost:3000` | origin được phép gọi API (CORS) |
+| `client/.env` | `REACT_APP_API_URL` | `http://localhost:5000/api` | địa chỉ API mà React gọi tới (CRA chỉ đọc biến có tiền tố `REACT_APP_`; sửa xong phải chạy lại `npm start`) |
 
 Kiểm tra nhanh API trước khi thuyết trình (server đang chạy): `cd server && npm run smoke`.
 
@@ -58,7 +58,10 @@ server/
   db/students.json          dữ liệu mẫu collection students
   seed.js                   nạp db/*.json vào MongoDB
   smoke-test.js             kiểm tra CRUD và format JSON bằng assert
+client/                     Create React App (react-scripts) + React Bootstrap
+  public/index.html
 client/src/
+  index.js                  entry, import bootstrap.min.css
   api/classApi.js           CRUD bằng fetch
   api/studentApi.js         CRUD bằng axios
   utils/format.js           xử lý Decimal128, Date, lỗi axios

@@ -6,8 +6,8 @@ const connectDB = require('./config/db');
 const app = express();
 const PORT = process.env.PORT || 5000;
 
-// DEMO CORS: comment dòng này -> React (localhost:5173) bị trình duyệt chặn, Postman vẫn gọi được
-app.use(cors({ origin: process.env.CLIENT_URL || 'http://localhost:5173' }));
+// DEMO CORS: comment dòng này -> React (localhost:3000) bị trình duyệt chặn, Postman vẫn gọi được
+app.use(cors({ origin: process.env.CLIENT_URL || 'http://localhost:3000' }));
 
 // Parse body JSON -> req.body. Thiếu dòng này thì req.body là undefined
 app.use(express.json());
