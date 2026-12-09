@@ -18,7 +18,7 @@ export default function StudentPanel({ classes }) {
   const load = async () => {
     setLoading(true);
     try {
-      // Bỏ field rỗng để query string gọn: /students?classId=...&search=...
+      // Drop empty fields to keep the query string clean: /students?classId=...&search=...
       const params = Object.fromEntries(Object.entries(filter).filter(([, v]) => v));
       setStudents(await getStudents(params));
       setLoadError('');
@@ -29,7 +29,7 @@ export default function StudentPanel({ classes }) {
     }
   };
 
-  // Tải lại khi đổi bộ lọc hoặc khi danh sách lớp thay đổi (mã lớp đã populate có thể đổi)
+  // Reload when the filter or the class list changes (populated class codes may change)
   useEffect(() => {
     load();
   }, [filter, classes]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -44,7 +44,7 @@ export default function StudentPanel({ classes }) {
 
   const submit = async (e) => {
     e.preventDefault();
-    // Chuỗi rỗng không cast được sang Decimal128/Date -> gửi null
+    // Empty strings cannot be cast to Decimal128/Date -> send null
     const body = { ...form, tuitionFee: form.tuitionFee || null, dob: form.dob || null };
     try {
       if (editingId) await updateStudent(editingId, body); // PUT /students/:id
@@ -64,7 +64,7 @@ export default function StudentPanel({ classes }) {
       email: s.email ?? '',
       dob: toDateInput(s.dob),
       tuitionFee: decimalToNumber(s.tuitionFee) ?? '',
-      classId: s.classId?._id ?? s.classId, // đã populate: object; chưa populate: chuỗi id
+      classId: s.classId?._id ?? s.classId, // populated: object; not populated: id string
     });
     setError('');
   };

@@ -14,7 +14,7 @@ export default function App() {
       setClasses(await getClasses());
       setError('');
     } catch (err) {
-      // Lỗi CORS / server tắt: fetch ném TypeError "Failed to fetch"
+      // CORS error / server down: fetch throws TypeError "Failed to fetch"
       setError(err.message);
     } finally {
       setLoading(false);

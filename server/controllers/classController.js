@@ -11,7 +11,7 @@ exports.getAll = async (req, res) => {
   }
 };
 
-// GET /api/classes/:id  -> đọc req.params
+// GET /api/classes/:id  -> reads req.params
 exports.getById = async (req, res) => {
   try {
     const found = await Class.findById(req.params.id);
@@ -22,7 +22,7 @@ exports.getById = async (req, res) => {
   }
 };
 
-// POST /api/classes  -> đọc req.body (cần app.use(express.json()))
+// POST /api/classes  -> reads req.body (needs app.use(express.json()))
 exports.create = async (req, res) => {
   try {
     res.status(201).json(await Class.create(req.body));
@@ -35,8 +35,8 @@ exports.create = async (req, res) => {
 exports.update = async (req, res) => {
   try {
     const updated = await Class.findByIdAndUpdate(req.params.id, req.body, {
-      returnDocument: 'after', // trả về document SAU khi sửa (Mongoose cũ: new: true)
-      runValidators: true, // mặc định update không chạy validator
+      returnDocument: 'after', // return the document AFTER the update (older Mongoose: new: true)
+      runValidators: true, // updates skip validators by default
     });
     if (!updated) return res.status(404).json({ message: 'Class not found' });
     res.json(updated);
@@ -45,7 +45,7 @@ exports.update = async (req, res) => {
   }
 };
 
-// DELETE /api/classes/:id  -> 204, không có body
+// DELETE /api/classes/:id  -> 204, no body
 exports.remove = async (req, res) => {
   try {
     const count = await Student.countDocuments({ classId: req.params.id });

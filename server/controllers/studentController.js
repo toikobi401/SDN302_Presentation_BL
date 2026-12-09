@@ -6,12 +6,12 @@ const escapeRegex = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
 const classMissing = async (classId) => classId !== undefined && !(await Class.exists({ _id: classId }));
 
-// GET /api/students?classId=...&search=...  -> đọc req.query (luôn là string)
+// GET /api/students?classId=...&search=...  -> reads req.query (values are always strings)
 exports.getAll = async (req, res) => {
   try {
     const { classId, search } = req.query;
     const filter = {};
-    // String(): query từ client không được phép thành object toán tử như { $ne: ... }
+    // String(): client query must not become an operator object like { $ne: ... }
     if (classId) filter.classId = String(classId);
     if (search) filter.fullName = { $regex: escapeRegex(String(search)), $options: 'i' };
 

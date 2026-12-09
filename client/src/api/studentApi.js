@@ -1,4 +1,4 @@
-// Students: dùng axios (tự stringify body, tự gắn Content-Type, tự parse JSON, tự throw khi 4xx/5xx)
+// Students: uses axios (stringifies the body, sets Content-Type, parses JSON, throws on 4xx/5xx)
 import axios from 'axios';
 import { API_URL } from './config';
 

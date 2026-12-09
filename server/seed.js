@@ -1,8 +1,8 @@
 require('dotenv').config({ quiet: true });
 
-// Xoá và nạp lại dữ liệu mẫu từ db/*.json: npm run seed
-// File JSON viết theo MongoDB Extended JSON ($oid, $date, $numberDecimal) để giữ đúng kiểu
-// ObjectId / Date / Decimal128 khi import (cũng import được bằng Compass hoặc mongoimport --jsonArray).
+// Wipe and reload sample data from db/*.json: npm run seed
+// The JSON files use MongoDB Extended JSON ($oid, $date, $numberDecimal) to keep the
+// ObjectId / Date / Decimal128 types on import (Compass or mongoimport --jsonArray work too).
 const fs = require('fs');
 const path = require('path');
 const mongoose = require('mongoose');
@@ -18,7 +18,7 @@ const run = async () => {
   await Student.deleteMany({});
   await Class.deleteMany({});
 
-  // insertMany qua Model: chạy validator và tự thêm createdAt, updatedAt, __v
+  // insertMany through the Model: runs validators and adds createdAt, updatedAt, __v
   await Class.insertMany(load('classes.json'));
   await Student.insertMany(load('students.json'));
 

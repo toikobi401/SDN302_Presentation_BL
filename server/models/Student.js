@@ -7,7 +7,7 @@ const studentSchema = new Schema(
     email: { type: String, trim: true, lowercase: true, match: [/^\S+@\S+\.\S+$/, 'email is invalid'] },
     dob: { type: Date },
     tuitionFee: { type: Schema.Types.Decimal128 }, // JSON: { "$numberDecimal": "15000000" }
-    // Chỉ lưu ObjectId; populate('classId') mới thay bằng document Class
+    // Stores only the ObjectId; populate('classId') replaces it with the Class document
     classId: { type: Schema.Types.ObjectId, ref: 'Class', required: [true, 'classId is required'] },
   },
   { timestamps: true }

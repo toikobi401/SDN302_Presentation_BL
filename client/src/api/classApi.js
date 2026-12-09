@@ -1,15 +1,15 @@
-// Classes: dùng fetch
+// Classes: uses fetch
 import { API_URL } from './config';
 
 const request = async (path, options = {}) => {
   const res = await fetch(`${API_URL}${path}`, {
     ...options,
-    // fetch không tự thêm header: có body JSON thì phải tự khai báo Content-Type
+    // fetch adds no headers by itself: a JSON body needs Content-Type set manually
     headers: options.body ? { 'Content-Type': 'application/json' } : undefined,
   });
-  if (res.status === 204) return null; // DELETE trả 204: không có body, gọi res.json() sẽ lỗi
+  if (res.status === 204) return null; // DELETE returns 204: no body, so res.json() would throw
   const data = await res.json();
-  if (!res.ok) throw new Error(data.message || `HTTP ${res.status}`); // fetch không tự throw khi 4xx/5xx
+  if (!res.ok) throw new Error(data.message || `HTTP ${res.status}`); // fetch does not throw on 4xx/5xx
   return data;
 };
 

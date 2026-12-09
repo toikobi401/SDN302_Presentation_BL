@@ -1,6 +1,6 @@
 import { Accordion } from 'react-bootstrap';
 
-// Hiện nguyên JSON API trả về: để thấy _id, Date, Decimal128, populate
+// Show the raw JSON returned by the API: _id, Date, Decimal128, populate
 export default function RawJson({ data }) {
   return (
     <Accordion className="mt-3">

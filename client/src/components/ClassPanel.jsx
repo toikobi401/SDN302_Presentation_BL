@@ -43,7 +43,7 @@ export default function ClassPanel({ classes, loading, loadError, onChanged }) {
       await deleteClass(c._id); // DELETE /classes/:id -> 204
       onChanged();
     } catch (err) {
-      setError(err.message); // 409 nếu lớp còn sinh viên
+      setError(err.message); // 409 if the class still has students
     }
   };
 

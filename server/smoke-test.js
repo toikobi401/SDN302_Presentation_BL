@@ -1,5 +1,5 @@
-// Chạy CRUD qua HTTP để kiểm tra API trước khi demo: npm run dev (terminal khác) rồi npm run smoke
-// Chỉ tạo/xoá dữ liệu có mã SMOKE*, không đụng dữ liệu seed.
+// Runs CRUD over HTTP to check the API before the demo: npm run dev (another terminal), then npm run smoke
+// Only creates/deletes SMOKE* records, never touches the seed data.
 const assert = require('node:assert/strict');
 
 const API = process.env.API_URL || 'http://localhost:5000/api';
@@ -29,13 +29,13 @@ const main = async () => {
   r = await call('POST', '/students', { studentCode: 'smoke001', fullName: 'Smoke Student', tuitionFee: '1000.50', classId });
   assert.equal(r.status, 201);
   assert.deepEqual(r.data.tuitionFee, { $numberDecimal: '1000.50' }); // Decimal128 -> object
-  assert.equal(r.data.classId, classId); // chưa populate: chỉ là id
+  assert.equal(r.data.classId, classId); // not populated: just the id
   const studentId = r.data._id;
 
   r = await call('GET', `/students?classId=${classId}&search=smoke`);
   assert.equal(r.status, 200);
   assert.equal(r.data.length, 1);
-  assert.equal(r.data[0].classId.code, 'SMOKE01'); // đã populate: object
+  assert.equal(r.data[0].classId.code, 'SMOKE01'); // populated: object
 
   r = await call('PUT', `/students/${studentId}`, { fullName: 'Smoke Updated', email: 'not-an-email' });
   assert.equal(r.status, 400); // runValidators
@@ -43,7 +43,7 @@ const main = async () => {
   assert.equal(r.status, 200);
   assert.equal(r.data.fullName, 'Smoke Updated');
 
-  assert.equal((await call('DELETE', `/classes/${classId}`)).status, 409); // còn sinh viên
+  assert.equal((await call('DELETE', `/classes/${classId}`)).status, 409); // class still has students
   assert.equal((await call('DELETE', `/students/${studentId}`)).status, 204);
   assert.equal((await call('GET', `/students/${studentId}`)).status, 404);
   assert.equal((await call('DELETE', `/classes/${classId}`)).status, 204);

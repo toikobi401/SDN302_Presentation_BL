@@ -1,4 +1,4 @@
-// Đổi lỗi Mongoose thành status code + JSON { message } thống nhất cho client
+// Map Mongoose errors to a status code + a consistent JSON { message } for the client
 module.exports = (res, err) => {
   if (err.name === 'CastError') {
     return res.status(400).json({ message: `Invalid ${err.path}: ${err.value}` });
