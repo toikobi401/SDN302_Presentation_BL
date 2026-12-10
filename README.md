@@ -43,6 +43,27 @@ Biến môi trường (không có `.env` thì code dùng đúng các giá trị 
 
 Kiểm tra nhanh API trước khi thuyết trình (server đang chạy): `cd server && npm run smoke`.
 
+## Debug bằng breakpoint (VS Code)
+
+1. Mở **thư mục `presentation`** trong VS Code (file cấu hình: `.vscode/launch.json`).
+2. Tắt `npm run dev` của server nếu đang chạy (trùng port 5000). Chạy `cd client && npm start`.
+3. Run and Debug (Ctrl+Shift+D) → chọn **Full stack: Server + React** → F5. VS Code chạy server ở chế độ debug và mở một cửa sổ Chrome riêng tới `localhost:3000`.
+
+Breakpoint gợi ý để theo dõi dữ liệu đi qua từng tầng:
+
+| Luồng | Tầng | File | Dòng | Xem gì |
+|---|---|---|---|---|
+| GET danh sách sinh viên | React | `client/src/components/StudentPanel.jsx` | 23 | `params` lọc gửi đi |
+| | axios | `client/src/api/studentApi.js` | 8 | request `/students?classId=&search=` |
+| | Express | `server/app.js` | 208 | `req.query` |
+| | Mongoose | `server/app.js` | 218 | document sau `populate` (Date, Decimal128, ObjectId) |
+| | React | `client/src/components/StudentPanel.jsx` | 23 | `res.data` đã thành JSON (ISO string, `$numberDecimal`) |
+| POST thêm sinh viên | React | `client/src/components/StudentPanel.jsx` | 49 | `body` với `address` đã gom thành object |
+| | Express | `server/app.js` | 227 | `req.body` |
+| | Mongoose | `server/app.js` | 228 | `Student.create` chạy validator |
+| | Express (lỗi) | `server/app.js` | 23 | `err.name`: `ValidationError` → 400, `code 11000` → 409 |
+| | React (lỗi) | `client/src/components/StudentPanel.jsx` | 57 | `err.response.data.message` |
+
 ## Cấu trúc
 
 ```
@@ -149,6 +170,8 @@ Cùng một endpoint, thêm `?view=formatted` thì server tự định dạng d�
 `GET /api/classes?view=formatted` dùng `$lookup` + `$size` + `$avg` để MongoDB tự đếm số sinh viên và tính học phí trung bình mỗi lớp.
 
 ## Kịch bản demo
+
+Buổi thuyết trình dùng slide ví dụ (code + ảnh debug) thay cho demo live: xem [demo-script.md](demo-script.md). Các bước demo live dưới đây (chi tiết ở phụ lục của demo-script) giữ làm dự phòng.
 
 1. **Server + database:** `npm run seed`, `npm run dev`, mở MongoDB Compass xem collection `classes`, `students`.
 2. **Test bằng Postman:** `GET /api/students` (populate, Date, Decimal128), `POST /api/classes` với body JSON (201), POST lại cùng mã (409), `GET /api/classes/abc` (400).

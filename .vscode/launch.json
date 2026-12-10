@@ -1,0 +1,30 @@
+{
+  // Debug: open the "presentation" folder in VS Code, then Run and Debug (Ctrl+Shift+D)
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "type": "node",
+      "request": "launch",
+      "name": "Server: Express (app.js)",
+      "cwd": "${workspaceFolder}/server",
+      "program": "${workspaceFolder}/server/app.js",
+      "skipFiles": ["<node_internals>/**"],
+      "console": "integratedTerminal"
+    },
+    {
+      // Needs the React dev server running first: cd client && npm start
+      "type": "chrome",
+      "request": "launch",
+      "name": "Client: React (Chrome)",
+      "url": "http://localhost:3000",
+      "webRoot": "${workspaceFolder}/client"
+    }
+  ],
+  "compounds": [
+    {
+      "name": "Full stack: Server + React",
+      "configurations": ["Server: Express (app.js)", "Client: React (Chrome)"],
+      "stopAll": true
+    }
+  ]
+}

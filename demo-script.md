@@ -1,9 +1,82 @@
-# Kịch bản demo: React → Express → MongoDB
+# Kịch bản Part 5: ví dụ minh hoạ React → Express → MongoDB
 
-Kịch bản chi tiết cho phần **Part 5 · Practical Demo** (slide 31 PRACTICAL DEMO, slide 32 DEMO DATABASE, slide 33 DEMO SCRIPT).
-Mỗi bước gồm: **Làm gì** (thao tác chính xác), **Khán giả thấy gì** (kết quả mong đợi), **Nói gì** (lời dẫn gợi ý) và **Nối với slide nào**.
+Part 5 **không còn demo live**. Phần này trình bày bằng slide ví dụ, dùng code thật của repo và ảnh chụp debugger.
+Phần demo live cũ được giữ ở **Phụ lục** cuối file, dùng làm phương án dự phòng hoặc tài liệu tự học.
 
-Thời lượng gợi ý: khoảng 10 phút. Mốc thời gian ở từng bước chỉ để tập, có thể co giãn.
+| Slide (Canva) | Nội dung | Thời gian |
+|---|---|---|
+| 30 | Mở đầu Part 5: PRACTICAL · EXAMPLE + SUMMARY | 0:20 |
+| 31 | EXAMPLE DATABASE: hai collection `classes` và `students` | 1:00 |
+| 32 | EXAMPLE 1 · GET: React → Express → MongoDB (ảnh code + ảnh debug) | 1:30 |
+| 33 | EXAMPLE 2 · POST + ERROR HANDLING (ảnh code + ảnh debug) | 1:30 |
+| 34 | WRAP-UP: ba điều cần nhớ | 0:40 |
+
+---
+
+## Chuẩn bị: chụp ảnh cho slide 32 và 33
+
+Slide 32 và 33 có hai ô placeholder: **Ảnh 1 · CODE** bên trái, **Ảnh 2 · DEBUG** bên phải. Chụp xong thì dán đè lên khung trong Canva và xoá chữ placeholder.
+
+### Bật debug (một lần)
+
+1. Mở **thư mục `presentation`** trong VS Code (cấu hình nằm ở `.vscode/launch.json`).
+2. `cd server && npm run seed` để dữ liệu về chuẩn (3 lớp, 7 sinh viên). Tắt `npm run dev` nếu đang chạy, vì trùng port 5000.
+3. `cd client && npm start`.
+4. Run and Debug (Ctrl+Shift+D) → chọn **Full stack: Server + React** → F5. VS Code chạy server ở chế độ debug và mở một cửa sổ Chrome riêng tới `localhost:3000`.
+
+Chi tiết thêm: mục "Debug bằng breakpoint" trong README.
+
+### Slide 32 · GET
+
+| Ảnh | Chụp gì | Cách làm |
+|---|---|---|
+| 1 · CODE | `server/app.js` dòng **205–222**, handler `GET /api/students` | Đặt breakpoint ở dòng **208** và **218** (thấy chấm đỏ), chụp cả số dòng |
+| 2 · DEBUG | VS Code dừng ở `server/app.js:218` | Trên React chọn lớp **SE1801** ở ô "Tất cả lớp" và gõ `an` vào ô tìm. Khi dừng, mở panel **VARIABLES** → `req.query` (`{ classId, search }`) và `filter` (`classId`, `fullName.$regex`), rồi chụp |
+
+Khi trang vừa tải, React đã gọi API (StrictMode trong dev gọi hai lần), nên breakpoint dừng vài lần với `req.query` rỗng: bấm **F5 (Continue)** cho qua. Mỗi phím gõ vào ô tìm cũng gửi một request, nên lúc gõ `an` sẽ dừng ở `a` trước; Continue tới lần `req.query.search` là `"an"` rồi chụp.
+
+### Slide 33 · POST + lỗi
+
+| Ảnh | Chụp gì | Cách làm |
+|---|---|---|
+| 1 · CODE | `client/src/components/StudentPanel.jsx` dòng **45–59**, hàm `submit` | Đặt breakpoint ở dòng **49** (`body`) và **57** (`catch`) |
+| 2 · DEBUG | VS Code dừng ở `server/app.js:27`, trong `handleError` | Đặt breakpoint ở `server/app.js:27`. Trên React điền form: MSSV `HE180009`, Họ tên `Test Email`, Email `abc`, Lớp `SE1801` → **Thêm sinh viên**. Khi dừng ở dòng 27, mở **VARIABLES** → `err`: thấy `name: "ValidationError"` và `errors.email.message: "email is invalid"`, rồi chụp |
+
+Breakpoint ở `StudentPanel.jsx:49` sẽ dừng trước. Bấm F5 cho qua, rồi chờ server dừng ở `app.js:27`. Sau đó breakpoint dòng 57 phía React dừng tiếp; ở đây có thể chụp thêm `err.response.data` nếu muốn.
+
+Chụp xong: dừng debug (Shift+F5), chạy lại `npm run seed` nếu đã lỡ thêm dữ liệu.
+
+---
+
+## Lời dẫn theo slide
+
+### Slide 30: mở đầu Part 5
+
+> "Phần cuối, mình dùng chính ứng dụng Classes + Students để xem một request đi qua từng tầng: Express 5, Mongoose 9, MongoDB local và React."
+
+### Slide 31: EXAMPLE DATABASE
+
+> "Database có hai collection. `students.classId` chỉ lưu ObjectId của lớp: một lớp có nhiều sinh viên, và khi cần thì `populate` thay id bằng thông tin lớp. Mỗi sinh viên chứa luôn object `address` và mảng `grades`. `tuitionFee` là Decimal128, nên lát nữa qua JSON nó sẽ thành `{ $numberDecimal }`."
+
+### Slide 32: EXAMPLE 1 · GET
+
+Chỉ vào ảnh code, rồi sang ảnh debug.
+
+> "React tạo `params` từ bộ lọc, axios biến nó thành query string: `GET /api/students?classId=...&search=an`. Ở server, handler đọc `req.query`. Giá trị query luôn là chuỗi, nên `String()` chặn client gửi object toán tử như `$ne`, còn `escapeRegex` giúp tìm kiếm an toàn. Ảnh bên phải là debugger dừng ở dòng 218: `req.query` đúng là cái React gửi lên, `filter` là câu truy vấn MongoDB dựng từ nó. Mongoose `find`, `populate` lớp, rồi `res.json` trả 200. Trên đường ra, Date thành chuỗi ISO, Decimal128 thành `$numberDecimal`, ObjectId thành chuỗi."
+
+### Slide 33: EXAMPLE 2 · POST + ERROR HANDLING
+
+> "Form có các ô phẳng, nên `submit` gom street, city, country thành object `address`, và đổi chuỗi rỗng thành `null` vì chuỗi rỗng không ép được sang Date hay Decimal128. `createStudent` gửi `POST /api/students`. Server kiểm tra lớp có tồn tại, rồi `Student.create` chạy validator của schema. Với email `abc`, validator báo lỗi và lỗi rơi vào `handleError`. Ảnh debug cho thấy `err.name` là `ValidationError`, nên server trả 400 kèm message `email is invalid`. Trùng mã sinh viên sẽ là lỗi 11000 → 409. Ở React, `catch` đọc `err.response.data.message` để hiện Alert đỏ."
+
+### Slide 34: WRAP-UP
+
+> "Ba điều cần nhớ: request có địa chỉ rõ ràng (params, query, body đi đâu thì Express đọc ở đó), state điều khiển UI (loading, lỗi, thành công rồi tải lại danh sách), và dữ liệu đổi hình dạng (BSON → JSON khi ra, chuỗi trong form → kiểu thật khi vào)."
+
+---
+
+# Phụ lục: demo live (đã bỏ khỏi buổi thuyết trình)
+
+Giữ lại làm phương án dự phòng (ví dụ khi được hỏi thêm và còn thời gian) hoặc để tự tập. Số slide nhắc trong phụ lục là bản cũ.
 
 | Bước | Nội dung | Thời gian |
 |---|---|---|
