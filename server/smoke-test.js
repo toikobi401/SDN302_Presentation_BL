@@ -1,7 +1,7 @@
 // Runs CRUD over HTTP to check the API before the demo: npm run dev (another terminal), then npm run smoke
 // Only creates/deletes SMOKE* records, never touches the seed data.
 const assert = require('node:assert/strict');
-const { ageOf } = require('./utils/formatters');
+const { ageOf } = require('./app');
 
 const API = process.env.API_URL || 'http://localhost:5000/api';
 

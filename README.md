@@ -6,7 +6,7 @@ Chủ đề dữ liệu: **Classes** và **Students** (mỗi sinh viên thuộc 
 
 ```
 React (CRA, :3000)   ──HTTP/JSON──▶  Express (:5000)  ──Mongoose──▶  MongoDB (:27017)
-  classApi.js  → fetch                routes → controllers → models    db: sdn302_demo
+  classApi.js  → fetch                app.js → models           db: sdn302_demo
   studentApi.js → axios
 ```
 
@@ -47,13 +47,11 @@ Kiểm tra nhanh API trước khi thuyết trình (server đang chạy): `cd ser
 
 ```
 server/
-  app.js                    cors(), express.json(), mount routes, 404 JSON
+  app.js                    toàn bộ API trong 1 file: cors(), express.json(), handleError, formatters,
+                            route CRUD (201, 204, 400, 404, 409), 4 route TODO live coding, 404 JSON
   config/db.js              kết nối MongoDB
   models/Class.js           code, name, room, startDate (Date)
   models/Student.js         studentCode, fullName, email, dob (Date), tuitionFee (Decimal128), classId (ref Class)
-  controllers/              CRUD + status code (201, 204, 400, 404, 409)
-  routes/                   router.route('/') và router.route('/:id')
-  utils/handleError.js      CastError/ValidationError/duplicate key → JSON { message }
   db/classes.json           dữ liệu mẫu collection classes (MongoDB Extended JSON)
   db/students.json          dữ liệu mẫu collection students
   seed.js                   nạp db/*.json vào MongoDB
@@ -137,7 +135,7 @@ Xem trực tiếp trong app: mở mục **Raw JSON từ API** ở mỗi bảng.
 
 ## Format ở server: `?view=formatted`
 
-Cùng một endpoint, thêm `?view=formatted` thì server tự định dạng dữ liệu (hàm `formatStudent` / `formatClassStats` trong `server/utils/formatters.js`). Client chỉ việc hiển thị (bảng "Dữ liệu đã format ở server" trong app).
+Cùng một endpoint, thêm `?view=formatted` thì server tự định dạng dữ liệu (hàm `formatStudent` / `formatClassStats` trong `server/app.js`). Client chỉ việc hiển thị (bảng "Dữ liệu đã format ở server" trong app).
 
 | Raw (`GET /api/students`) | Formatted (`?view=formatted`) |
 |---|---|
