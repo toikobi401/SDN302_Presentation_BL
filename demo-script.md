@@ -98,7 +98,7 @@ Lúc trang vừa tải, breakpoint GET sẽ dừng vài lần với `req.query` 
 
 # Phụ lục: demo live (đã bỏ khỏi buổi thuyết trình)
 
-Giữ lại làm phương án dự phòng (ví dụ khi được hỏi thêm và còn thời gian) hoặc để tự tập. Số slide nhắc trong phụ lục là bản cũ.
+Giữ lại làm phương án dự phòng (ví dụ khi được hỏi thêm và còn thời gian) hoặc để tự tập. Phụ lục nhắc slide theo tên tiêu đề; trên slide, mục cuối của menu giờ là **EXAMPLE** (trước là DEMO).
 
 | Bước | Nội dung | Thời gian |
 |---|---|---|
@@ -181,9 +181,9 @@ Body của request 4:
 
 ## Bước 0: Mở đầu (0:30)
 
-**Nối với slide:** 31 PRACTICAL DEMO → 32 DEMO DATABASE.
+**Nối với slide:** 29 PRACTICAL EXAMPLE + SUMMARY → 30 EXAMPLE DATABASE.
 
-**Làm gì:** Đứng ở slide 32, chỉ vào hai collection rồi chuyển sang màn hình demo.
+**Làm gì:** Đứng ở slide 30, chỉ vào hai collection rồi chuyển sang màn hình demo.
 
 **Nói gì:**
 > "Phần demo dùng đúng ứng dụng Classes + Students: Express 5, Mongoose 9, MongoDB local và React (CRA) với React Bootstrap. Database có hai collection: `classes` và `students`. Mỗi sinh viên lưu `classId` trỏ tới `_id` của lớp, cùng một object lồng `address` và một mảng `grades`. Mình sẽ đi theo đúng đường đi của một request: từ database, qua API, tới React."
