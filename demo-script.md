@@ -7,18 +7,30 @@ Phần demo live cũ được giữ ở **Phụ lục** cuối file, dùng làm 
 |---|---|---|
 | 29 | Mở đầu Part 5: PRACTICAL · EXAMPLE + SUMMARY | 0:20 |
 | 30 | EXAMPLE DATABASE: hai collection `classes` và `students` | 1:00 |
-| 31 | EXAMPLE 1 · GET: React → Express → MongoDB (sơ đồ 6 bước) | 1:30 |
-| 32 | EXAMPLE 2 · POST + ERROR HANDLING (sơ đồ 6 bước) | 1:30 |
-| 33 | WRAP-UP: ba điều cần nhớ | 0:40 |
+| 31 | EXAMPLE 1 · CORS: vì sao trình duyệt kiểm tra (sơ đồ 6 bước) | 1:15 |
+| 32 | EXAMPLE 2 · GET: React → Express → MongoDB (sơ đồ 6 bước) | 1:30 |
+| 33 | EXAMPLE 3 · POST + ERROR HANDLING (sơ đồ 6 bước) | 1:30 |
+| 34 | WRAP-UP: ba điều cần nhớ | 0:40 |
 
 ---
 
-## Sơ đồ trên slide 31 và 32
+## Sơ đồ trên slide 31, 32 và 33
 
 Cách đọc chung: **hàng trên là request** (trái → phải), mũi tên đi xuống, **hàng dưới là response** (phải → trái) quay về React.
-Màu box: tím = React (client), cam = Express (server), trắng = MongoDB/Mongoose.
+Màu box: tím = React (client), cam = Express (server), trắng = MongoDB/Mongoose (slide 31: trắng = trình duyệt).
 
-### Slide 31 · GET
+### Slide 31 · CORS
+
+| Bước | Box | Code tương ứng |
+|---|---|---|
+| 1 | REACT: trang chạy ở `localhost:3000`, axios gọi `localhost:5000/api/students` (khác port = khác origin) | `client/src/api/studentApi.js:8` |
+| 2 | BROWSER: gửi request kèm header `Origin: http://localhost:3000` | (trình duyệt tự thêm) |
+| 3 | EXPRESS: `cors({ origin: CLIENT_URL })` thêm header `Access-Control-Allow-Origin` | `server/app.js:17`, `server/.env.example:5` |
+| 4 | RESPONSE: 200 OK + `Access-Control-Allow-Origin: http://localhost:3000` | |
+| 5 | BROWSER: origin khớp → JS được đọc response; thiếu header → chặn, axios báo "Network Error" (Postman vẫn chạy) | |
+| 6 | REACT: axios resolve → data vào state, danh sách render | `StudentPanel.jsx:23` |
+
+### Slide 32 · GET
 
 | Bước | Box | Code tương ứng |
 |---|---|---|
@@ -29,7 +41,7 @@ Màu box: tím = React (client), cam = Express (server), trắng = MongoDB/Mongo
 | 5 | RESPONSE: `res.json` → 200; Date → chuỗi ISO, Decimal128 → `$numberDecimal` | `server/app.js:218` |
 | 6 | REACT: `setStudents(data)` → bảng render lại với `formatDate`, `formatMoney` | `StudentPanel.jsx` + `client/src/utils/format.js` |
 
-### Slide 32 · POST + lỗi
+### Slide 33 · POST + lỗi
 
 | Bước | Box | Code tương ứng |
 |---|---|---|
@@ -64,17 +76,21 @@ Lúc trang vừa tải, breakpoint GET sẽ dừng vài lần với `req.query` 
 
 > "Database có hai collection. `students.classId` chỉ lưu ObjectId của lớp: một lớp có nhiều sinh viên, và khi cần thì `populate` thay id bằng thông tin lớp. Mỗi sinh viên chứa luôn object `address` và mảng `grades`. `tuitionFee` là Decimal128, nên lát nữa qua JSON nó sẽ thành `{ $numberDecimal }`."
 
-### Slide 31: EXAMPLE 1 · GET
+### Slide 31: EXAMPLE 1 · CORS
+
+> "(1) Trang React chạy ở cổng 3000 còn API ở cổng 5000: khác cổng là khác origin, nên đây là request cross-origin. (2) Trình duyệt gửi request và tự thêm header `Origin: http://localhost:3000`. (3) Ở Express, dòng 17 `app.use(cors({ origin: CLIENT_URL }))` gắn header `Access-Control-Allow-Origin` vào mọi response; `CLIENT_URL` lấy từ `.env`. (4) Response quay về với 200 và header đó. (5) Trình duyệt so header với origin của trang: khớp thì cho JavaScript đọc. Nếu thiếu header, trình duyệt chặn và axios chỉ báo `Network Error`, dù server đã trả lời. Postman không phải trình duyệt nên không kiểm tra bước này: đó là lý do API chạy trong Postman nhưng lỗi trong React. (6) Axios nhận data và React render. Thêm một ý: POST gửi JSON sẽ có một preflight `OPTIONS` hỏi trước method và header, `cors()` cũng trả lời luôn request đó."
+
+### Slide 32: EXAMPLE 2 · GET
 
 Đi theo số trên box, hàng trên rồi hàng dưới.
 
 > "(1) React tạo `params` từ bộ lọc, bỏ các field rỗng. (2) Axios biến nó thành query string: `GET /api/students?classId=...&search=an`. (3) Ở server, handler đọc `req.query`. Giá trị query luôn là chuỗi, nên `String()` chặn client gửi object toán tử như `$ne`, còn `escapeRegex` giúp tìm kiếm an toàn; từ đó dựng ra `filter`. (4) Mongoose `find` theo filter, `populate` thay `classId` bằng mã và tên lớp. (5) `res.json` trả 200, và trên đường ra BSON thành JSON: Date thành chuỗi ISO, Decimal128 thành `$numberDecimal`, ObjectId thành chuỗi. (6) React lưu mảng vào state, bảng render lại và format ngày, tiền để hiển thị."
 
-### Slide 32: EXAMPLE 2 · POST + ERROR HANDLING
+### Slide 33: EXAMPLE 3 · POST + ERROR HANDLING
 
 > "(1) Form có các ô phẳng, nên `submit` gom street, city, country thành object `address`, và đổi chuỗi rỗng thành `null` vì chuỗi rỗng không ép được sang Date hay Decimal128. (2) `createStudent` gửi `POST /api/students`. (3) Server đọc `req.body`, kiểm tra lớp có tồn tại, rồi gọi `Student.create`. (4) Mongoose chạy validator của schema: dữ liệu hợp lệ thì lưu và trả 201; email `abc` thì báo `ValidationError`. (5) Lỗi rơi vào `handleError`: ValidationError → 400 kèm message `email is invalid`, trùng mã sinh viên (lỗi 11000) → 409, còn lại → 500. (6) Ở React, `catch` đọc `err.response.data.message` để hiện Alert đỏ."
 
-### Slide 33: WRAP-UP
+### Slide 34: WRAP-UP
 
 > "Ba điều cần nhớ: request có địa chỉ rõ ràng (params, query, body đi đâu thì Express đọc ở đó), state điều khiển UI (loading, lỗi, thành công rồi tải lại danh sách), và dữ liệu đổi hình dạng (BSON → JSON khi ra, chuỗi trong form → kiểu thật khi vào)."
 
